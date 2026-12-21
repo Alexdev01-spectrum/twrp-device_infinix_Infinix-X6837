@@ -39,7 +39,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          OUT="$GITHUB_WORKSPACE/../_actions/UWU-TEAM/UWU-OrangeFox-Builder/v1.0.0/OrangeFox/fox_12.1/out/target/product/Infinix-X6837"
+          OUT="$GITHUB_WORKSPACE/../../_actions/UWU-TEAM/UWU-OrangeFox-Builder/v1.0.0/OrangeFox/fox_12.1/out/target/product/Infinix-X6837"
           mkdir -p dist
           if [ ! -f "$OUT/vendor_boot.img" ]; then
             echo "::error::vendor_boot.img was not found in $OUT"
