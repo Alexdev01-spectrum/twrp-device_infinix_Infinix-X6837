@@ -1,0 +1,33 @@
+name: AlexReimagined Recovery Builder
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build OrangeFox 12.1 for Infinix HOT 40 Pro
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Checkout device tree
+        uses: actions/checkout@v4
+
+      - name: Build AlexReimagined Recovery
+        uses: UWU-TEAM/UWU-OrangeFox-Builder@v1.0.0
+        with:
+          USER_NAME: ${{ github.actor }}
+          USER_EMAIL: ${{ github.actor }}@users.noreply.github.com
+          DEVICE_TREE: https://github.com/Alexdev01-spectrum/twrp-device_infinix_Infinix-X6837
+          DEVICE_TREE_BRANCH: fox_12.1
+          DEVICE_PATH: device/infinix/Infinix-X6837
+          DEVICE_NAME: X6837
+          COMMON_TREE: https://github.com/transsion-mt6789/twrp-device_transsion_mt6789-common
+          COMMON_BRANCH: fox_12.1
+          COMMON_PATH: device/transsion/mt6789-common
+          BUILD_TARGET: recovery
+          MAINTAINER_URL: ''
+          GH_RELEASE: 'false'
