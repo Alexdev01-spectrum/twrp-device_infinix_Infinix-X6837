@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   build:
-    name: Build OrangeFox 12.1 for Infinix HOT 40 Pro
+    name: Build AlexReimagined for Infinix HOT 40 Pro
     runs-on: ubuntu-latest
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -17,6 +17,8 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Build AlexReimagined Recovery
+        id: orangefox
+        continue-on-error: true
         uses: UWU-TEAM/UWU-OrangeFox-Builder@v1.0.0
         with:
           USER_NAME: ${{ github.actor }}
@@ -28,6 +30,36 @@ jobs:
           COMMON_TREE: https://github.com/transsion-mt6789/twrp-device_transsion_mt6789-common
           COMMON_BRANCH: fox_12.1
           COMMON_PATH: device/transsion/mt6789-common
-          BUILD_TARGET: recovery
+          BUILD_TARGET: vendorboot
           MAINTAINER_URL: ''
           GH_RELEASE: 'false'
+
+      - name: Collect and package vendor_boot image
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$GITHUB_WORKSPACE/../_actions/UWU-TEAM/UWU-OrangeFox-Builder/v1.0.0/OrangeFox/fox_12.1/out/target/product/Infinix-X6837"
+          mkdir -p dist
+          if [ ! -f "$OUT/vendor_boot.img" ]; then
+            echo "::error::vendor_boot.img was not found in $OUT"
+            echo "Available image outputs:"
+            find "$OUT" -maxdepth 2 -type f \( -name '*.img' -o -name '*.zip' \) -printf '%p (%s bytes)\\n' 2>/dev/null || true
+            exit 1
+          fi
+          cp "$OUT/vendor_boot.img" dist/AlexReimagined-X6837-vendor_boot.img
+          (
+            cd dist
+            sha256sum AlexReimagined-X6837-vendor_boot.img > SHA256SUMS.txt
+            zip -q AlexReimagined-X6837-vendor_boot.zip AlexReimagined-X6837-vendor_boot.img SHA256SUMS.txt
+          )
+          ls -lh dist
+
+      - name: Upload recovery artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: AlexReimagined-X6837-vendorboot
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 14
